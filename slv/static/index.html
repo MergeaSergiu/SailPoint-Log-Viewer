@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="slv-token" content="__SLV_TOKEN__">
+<title>SailPoint Log Viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">SailPoint <span>Log Viewer</span></div>
+  <div class="top-actions">
+    <select id="savedSelect" title="Saved searches"><option value="">Saved searches…</option></select>
+    <button id="saveBtn" class="ghost" title="Save this search">Save search</button>
+    <button id="helpBtn" class="ghost">Search help</button>
+  </div>
+</header>
+
+<section class="searchbar">
+  <textarea id="q" rows="1" spellcheck="false"
+    placeholder='Search, e.g.  level=ERROR component=connector | stats count by exception'></textarea>
+  <div class="time">
+    <select id="timeRange">
+      <option value="all">All time</option>
+      <option value="900">Last 15 minutes</option>
+      <option value="3600">Last 60 minutes</option>
+      <option value="14400">Last 4 hours</option>
+      <option value="86400">Last 24 hours</option>
+      <option value="604800">Last 7 days</option>
+      <option value="2592000">Last 30 days</option>
+      <option value="custom">Custom range…</option>
+    </select>
+    <label class="anchor" title="Count 'Last …' back from the newest event in the index instead of from now">
+      <input type="checkbox" id="anchorLatest"> from latest event</label>
+  </div>
+  <button id="searchBtn" class="primary">Search</button>
+</section>
+<section id="customRange" class="custom-range hidden">
+  From <input type="datetime-local" id="fromTime" step="1"> to <input type="datetime-local" id="toTime" step="1">
+  <button id="applyRange" class="ghost">Apply</button>
+</section>
+
+<main class="layout">
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="panel-title">Log sources
+        <span class="spacer"></span>
+        <button id="refreshBtn" class="mini" title="Read new lines and new files">⟳ Refresh</button>
+      </div>
+      <div class="add-row">
+        <input id="pathInput" placeholder="Or type a file/folder path, e.g. Z:\logs">
+      </div>
+      <div class="add-row">
+        <button id="openFileBtn" class="primary small" title="Pick one or more log files">Open file…</button>
+        <button id="openFolderBtn" class="primary small" title="Pick a folder; all log files in it are read">Open folder…</button>
+      </div>
+      <div class="add-row">
+        <button id="addPathBtn" class="small">Add path</button>
+        <button id="browseBtn" class="small" title="Built-in browser, also lists Docker containers">Browse…</button>
+        <label class="small upload-label">Upload<input type="file" id="fileInput" multiple hidden></label>
+      </div>
+      <label class="follow"><input type="checkbox" id="followChk"> Follow (check for new lines every
+        <select id="followInterval"><option value="5">5s</option><option value="10" selected>10s</option><option value="30">30s</option><option value="60">60s</option></select>)</label>
+      <div id="sourceList" class="source-list"></div>
+      <div class="source-foot">
+        <span id="sourceSummary"></span>
+        <button id="clearBtn" class="link danger">Clear index</button>
+      </div>
+    </div>
+    <div class="panel fields-panel">
+      <div class="panel-title">Fields <span class="spacer"></span><input id="fieldFilter" placeholder="filter" class="tiny"></div>
+      <div id="fieldsNote" class="note"></div>
+      <div id="fieldList" class="field-list"></div>
+    </div>
+  </aside>
+
+  <section class="content">
+    <div class="status-row">
+      <div id="status" class="status">Add a log folder on the left to get started.</div>
+      <span class="spacer"></span>
+      <button id="exportBtn" class="ghost small">Export CSV</button>
+    </div>
+    <div id="error" class="error hidden"></div>
+    <div class="histogram-wrap">
+      <div class="hist-head"><span id="histLabel"></span><span class="spacer"></span>
+        <span class="legend"><i class="lg-err"></i>error <i class="lg-warn"></i>warn <i class="lg-other"></i>other</span>
+        <button id="zoomOutBtn" class="mini hidden">Zoom out</button></div>
+      <svg id="histogram" preserveAspectRatio="none"></svg>
+      <div id="histTip" class="tip hidden"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="events">Log</button>
+      <button class="tab" data-tab="stats">Statistics</button>
+      <button class="tab" data-tab="chart">Visualization</button>
+      <span class="spacer"></span>
+      <span class="viewsw" title="How to show the log lines">
+        <button class="vbtn" data-view="file">File view</button><button class="vbtn" data-view="list">Event list</button></span>
+      <div id="pager" class="pager"></div>
+    </div>
+    <div id="eventsView" class="view"></div>
+    <div id="statsView" class="view hidden"></div>
+    <div id="chartView" class="view hidden"></div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><span id="modalTitle"></span><span class="spacer"></span><button id="modalClose" class="mini">✕</button></div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+<div id="dropHint" class="drop-hint hidden">Drop log files to index them</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
